@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validação de Certificados | UniCIT</title>
+    <style>
+        :root {
+            --primary: #003366;
+            --primary-light: #004080;
+            --success: #28a745;
+            --danger: #dc3545;
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: var(--primary);
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .navbar .brand {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar .brand-tag {
+            font-size: 11px;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+
+        .main-container {
+            flex: 1;
+            max-width: 800px;
+            width: 100%;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .hero-section h1 {
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .hero-section p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .search-card {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input-wrapper input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+            text-transform: uppercase;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .search-input-wrapper input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .btn-verify {
+            padding: 14px 28px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-verify:hover {
+            background-color: var(--primary-light);
+        }
+
+        .result-card {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            padding: 20px 25px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .result-header.valid {
+            background-color: var(--success);
+        }
+
+        .result-header.invalid {
+            background-color: var(--danger);
+        }
+
+        .result-body {
+            padding: 30px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-input-wrapper {
+                flex-direction: column;
+            }
+        }
+
+        .info-item {
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .info-item .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #888;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item .value {
+            font-size: 15px;
+            color: #222;
+            font-weight: 600;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 600px) {
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            font-size: 13px;
+            color: #888;
+            border-top: 1px solid var(--border);
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="brand">
+            UniCIT
+            <span class="brand-tag">Autenticidade</span>
+        </div>
+        <div style="font-size: 13px; opacity: 0.85;">
+            Portal Oficial de Validação de Documentos
+        </div>
+    </div>
+
+    <div class="main-container">
+        
+        <div class="hero-section">
+            <h1>Consulta de Autenticidade de Certificados</h1>
+            <p>Insira o código impresso no verso do certificado para confirmar a validade do documento e os dados oficiais do aluno registrado na UniCIT.</p>
+        </div>
+
+        <div class="search-card">
+            <div class="form-group">
+                <label for="authCode">Código de Autenticidade (Localizado no verso do certificado):</label>
+                <div class="search-input-wrapper">
+                    <input type="text" id="authCode" placeholder="Ex: UNC-2026-ITIL-001" autocomplete="off" onkeypress="handleKeyPress(event)">
+                    <button class="btn-verify" id="btnVerify" onclick="verifyCertificate()">
+                        🔍 Validar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="resultCard" class="result-card">
+            <div id="resultHeader" class="result-header"></div>
+            <div class="result-body">
+                <div id="validContent" class="info-grid" style="display: none;">
+                    <div class="info-item full-width">
+                        <div class="label">Nome do Titular</div>
+                        <div class="value" id="resNome">-</div>
+                    </div>
+                    <div class="info-item full-width">
+                        <div class="label">Curso / Capacitação</div>
+                        <div class="value" id="resCurso">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">Carga Horária</div>
+                        <div class="value" id="resHoras">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">Situação do Registro</div>
+                        <div class="value"><span class="status-badge">✓ AUTÊNTICO E VÁLIDO</span></div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">Data de Início</div>
+                        <div class="value" id="resInicio">-</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="label">Data de Conclusão</div>
+                        <div class="value" id="resConclusao">-</div>
+                    </div>
+                    <div class="info-item full-width">
+                        <div class="label">Código de Autenticidade</div>
+                        <div class="value" id="resCodigo" style="font-family: monospace; color: var(--primary);">-</div>
+                    </div>
+                </div>
+
+                <div id="invalidContent" style="display: none; text-align: center; padding: 20px;">
+                    <p style="font-size: 16px; color: #444; margin-bottom: 10px; font-weight: 600;">
+                        Código não encontrado em nossos registros oficiais.
+                    </p>
+                    <p style="font-size: 13px; color: #777; line-height: 1.5;">
+                        Certifique-se de ter digitado o código exatamente como impresso no verso do documento. Caso necessite de confirmação adicional, entre em contato diretamente com a UniCIT.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 UniCIT - Universidade Corporativa. Todos os direitos reservados.
+    </footer>
+
+    <script>
+        // CONFIGURAÇÃO DA PLANILHA GOOGLE:
+        const SPREADSHEET_ID = '1CLp18QSiajoneRnDhjQ0EZJocj2Is4SoIBW9rNxlxZM';
+        const API_KEY = 'AIzaSyBQJMOt-H0mwQkG9ZigprV2k00AcWv3RVU';
+        const SHEET_NAME = 'Página1'; // Certifique-se de que o nome da aba na sua planilha seja exatamente "Página1"
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                verifyCertificate();
+            }
+        }
+
+        async function verifyCertificate() {
+            const inputCode = document.getElementById('authCode').value.trim().toUpperCase();
+            const btnVerify = document.getElementById('btnVerify');
+            const resultCard = document.getElementById('resultCard');
+            const resultHeader = document.getElementById('resultHeader');
+            const validContent = document.getElementById('validContent');
+            const invalidContent = document.getElementById('invalidContent');
+
+            if (!inputCode) {
+                alert('Por favor, digite o código de autenticidade.');
+                return;
+            }
+
+            btnVerify.innerText = "⏳ Consultando...";
+            btnVerify.disabled = true;
+
+            try {
+                // Consulta ao vivo na planilha do Google Sheets via API
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${SHEET_NAME}?key=${API_KEY}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error("Não foi possível conectar com a planilha.");
+
+                const data = await response.json();
+                const rows = data.values || [];
+
+                // Ignora o cabeçalho (linha 0) e busca pelo código na coluna A (índice 0)
+                let match = null;
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    if (row[0] && row[0].toString().trim().toUpperCase() === inputCode) {
+                        match = {
+                            codigo: row[0],
+                            nome: row[1] || '',
+                            curso: row[2] || '',
+                            horas: row[3] || '',
+                            dataInicio: row[4] || '',
+                            dataConclusao: row[5] || ''
+                        };
+                        break;
+                    }
+                }
+
+                resultCard.style.display = 'block';
+
+                if (match) {
+                    resultHeader.className = 'result-header valid';
+                    resultHeader.innerHTML = '<span>✓</span> Certificado Autêntico Registrado na UniCIT';
+
+                    document.getElementById('resNome').innerText = match.nome;
+                    document.getElementById('resCurso').innerText = match.curso;
+                    document.getElementById('resHoras').innerText = match.horas;
+                    document.getElementById('resInicio').innerText = match.dataInicio;
+                    document.getElementById('resConclusao').innerText = match.dataConclusao;
+                    document.getElementById('resCodigo').innerText = match.codigo;
+
+                    validContent.style.display = 'grid';
+                    invalidContent.style.display = 'none';
+                } else {
+                    resultHeader.className = 'result-header invalid';
+                    resultHeader.innerHTML = '<span>✕</span> Certificado Não Encontrado';
+
+                    validContent.style.display = 'none';
+                    invalidContent.style.display = 'block';
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("Erro ao conectar à base de dados. Verifique o ID, a chave API ou as permissões da planilha.");
+            } finally {
+                btnVerify.innerText = "🔍 Validar";
+                btnVerify.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
